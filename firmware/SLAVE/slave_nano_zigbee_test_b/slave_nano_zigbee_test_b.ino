@@ -1,0 +1,74 @@
+#include <SoftwareSerial.h>
+
+// Slave Node: Arduino Nano + XBee S2C (Test B - Two-Way PING/ACK)
+// Connections:
+//   XBee Adapter TX  -> Nano D2 (SoftwareSerial RX)
+//   XBee Adapter RX  -> Nano D3 (SoftwareSerial TX)
+//   XBee Adapter VCC -> 3V3 (or 5V if adapter has onboard 3.3V regulator)
+//   XBee Adapter GND -> GND
+
+SoftwareSerial xbee(2, 3); // RX = D2, TX = D3
+
+const unsigned long PING_INTERVAL_MS = 2000;
+
+unsigned long packetCount = 0;
+unsigned long lastPingSentMs = 0;
+unsigned long pendingPingId = 0;
+bool waitingForAck = false;
+
+void blinkLed() {
+  digitalWrite(LED_BUILTIN, HIGH);
+  delay(50);
+  digitalWrite(LED_BUILTIN, LOW);
+}
+
+void setup() {
+  Serial.begin(9600); // USB Serial Monitor
+  xbee.begin(9600);   // XBee on D2 (RX), D3 (TX)
+
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+
+  Serial.println("SLAVE (Nano): Zigbee Test B (Two-Way) started");
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // 1. Send periodic PING without blocking RX
+  if (now - lastPingSentMs >= PING_INTERVAL_MS) {
+    lastPingSentMs = now;
+    pendingPingId = packetCount++;
+    waitingForAck = true;
+
+    String msg = "PING " + String(pendingPingId);
+    xbee.println(msg);
+    Serial.println("[TX] " + msg);
+  }
+
+  // 2. Listen for ACK or commands from Master over XBee
+  if (xbee.available()) {
+    String reply = xbee.readStringUntil('\n');
+    reply.trim();
+    if (reply.length() > 0) {
+      blinkLed();
+      if (waitingForAck && reply == ("ACK " + String(pendingPingId))) {
+        unsigned long rtt = millis() - lastPingSentMs;
+        waitingForAck = false;
+        Serial.println("[RX] " + reply + " (RTT: " + String(rtt) + " ms)");
+      } else {
+        Serial.println("[RX] " + reply);
+      }
+    }
+  }
+
+  // 3. Forward any manual message typed in Serial Monitor to Master
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    if (cmd.length() > 0) {
+      xbee.println(cmd);
+      Serial.println("[TX] " + cmd);
+    }
+  }
+}
