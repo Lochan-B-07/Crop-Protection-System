@@ -1,0 +1,24 @@
+# Build & IDE artifacts
+.pio/
+build/
+*.elf
+*.bin
+*.hex
+*.eep
+*.lss
+*.map
+*.sym
+
+# VS Code & Arduino IDE
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+*~
+
+# Temporary & log files
+*.log
+*.tmp
