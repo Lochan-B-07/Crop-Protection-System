@@ -1,28 +1,40 @@
 #include <SoftwareSerial.h>
 
-// Master Node: ESP8266 + XBee S2C (Test B - Two-Way PING/ACK)
-// Connections (unchanged from Test A):
+// Master Node: ESP8266 + XBee S2C (Test B - Two-Way PING/ACK, Slave-Initiated)
+// Connections:
 //   XBee Adapter TX  -> ESP D2 (GPIO4, SoftwareSerial RX)
 //   XBee Adapter RX  -> ESP D1 (GPIO5, SoftwareSerial TX)
-//   XBee Adapter VCC -> ESP 3V3
+//   XBee Adapter VCC -> 5V / VIN (if regulated adapter) or regulated 3.3V
 //   XBee Adapter GND -> ESP GND
-//   Buzzer           -> ESP D5 (GPIO14) & GND
+//   Buzzer           -> ESP D5 (GPIO14) via MOSFET/transistor driver & GND
 
 SoftwareSerial xbee(D2, D1); // RX = D2, TX = D1
 
 const int BUZZER_PIN = D5;
+const unsigned long PULSE_MS = 50;
 
-void pulseFeedback() {
+bool pulseActive = false;
+unsigned long pulseStartMs = 0;
+
+void triggerFeedback(unsigned long now) {
+  pulseActive = true;
+  pulseStartMs = now;
   digitalWrite(LED_BUILTIN, LOW);
   digitalWrite(BUZZER_PIN, HIGH);
-  delay(50);
-  digitalWrite(BUZZER_PIN, LOW);
-  digitalWrite(LED_BUILTIN, HIGH);
+}
+
+void serviceFeedback(unsigned long now) {
+  if (pulseActive && (now - pulseStartMs >= PULSE_MS)) {
+    pulseActive = false;
+    digitalWrite(BUZZER_PIN, LOW);
+    digitalWrite(LED_BUILTIN, HIGH);
+  }
 }
 
 void setup() {
   Serial.begin(115200);
   xbee.begin(9600);
+  xbee.setTimeout(100);
 
   pinMode(BUZZER_PIN, OUTPUT);
   digitalWrite(BUZZER_PIN, LOW);
@@ -34,13 +46,16 @@ void setup() {
 }
 
 void loop() {
+  unsigned long now = millis();
+  serviceFeedback(now);
+
   // 1. Handle incoming packets from Slave over XBee
   if (xbee.available()) {
     String msg = xbee.readStringUntil('\n');
     msg.trim();
     if (msg.length() > 0) {
       Serial.println("[RX] " + msg);
-      pulseFeedback();
+      triggerFeedback(now);
 
       if (msg.startsWith("PING ")) {
         String id = msg.substring(5);

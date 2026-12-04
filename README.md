@@ -13,10 +13,15 @@ Crop-Protection-System/
 ├── docs/
 │   └── Design_and_Implementation_of_Junction_Boxes_for_Preventing_Animal_Attacks_in_Farms.md
 ├── firmware/
-│   ├── master_esp8266_zigbee_test_b/   # ESP8266 + XBee S2C two-way bench test
+│   ├── two_way_test/                    # Master-initiated framed two-way test (1 Master + 1 Slave)
+│   │   ├── master_esp8266_framed/
+│   │   ├── slave_nano_framed/
+│   │   ├── slave_micro_framed/
+│   │   └── README.md
+│   ├── master_esp8266_zigbee_test_b/    # ESP8266 + XBee S2C unframed Test B
 │   └── SLAVE/
-│       ├── slave_nano_zigbee_test_b/   # Arduino Nano + XBee S2C two-way bench test
-│       └── slave_micro_zigbee_test_b/  # Arduino Micro + XBee S2C two-way bench test
+│       ├── slave_nano_zigbee_test_b/    # Arduino Nano + XBee S2C unframed Test B
+│       └── slave_micro_zigbee_test_b/   # Arduino Micro + XBee S2C unframed Test B
 ├── .gitignore
 └── README.md
 ```
