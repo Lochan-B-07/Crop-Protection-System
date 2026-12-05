@@ -9,8 +9,9 @@ build/
 *.map
 *.sym
 
-# VS Code & Arduino IDE
+# VS Code, Arduino IDE & XCTU workspace
 .vscode/
+workspace/
 *.sublime-workspace
 *.sublime-project
 

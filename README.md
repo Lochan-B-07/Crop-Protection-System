@@ -22,6 +22,11 @@ Crop-Protection-System/
 │   └── SLAVE/
 │       ├── slave_nano_zigbee_test_b/    # Arduino Nano + XBee S2C unframed Test B
 │       └── slave_micro_zigbee_test_b/   # Arduino Micro + XBee S2C unframed Test B
+├── rc_animal/                           # Mechanised wheeled animal intruder subsystem
+│   ├── firmware/
+│   │   ├── rc_animal_bt/                # ESP8266 + HC-05 Bluetooth SPP (expo primary)
+│   │   └── rc_animal_wifi/              # ESP8266 Wi-Fi AP Ch 11 (192.168.5.1, fallback)
+│   └── README.md
 ├── .gitignore
 └── README.md
 ```

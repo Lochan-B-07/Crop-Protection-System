@@ -8,7 +8,7 @@ This folder tests bidirectional framed communication between **one Master (ESP82
 * **Slave listens first (`slave_nano_framed` / `slave_micro_framed`):** Stays quiet until a complete `<...>` frame arrives from the Master, then samples its own LDR and transmits `<ACK:<id>,LDR:<adc>>`.
 * **Why Master initiates:** Keeping the Slave strictly reactive prevents half-duplex RF/UART collisions when both nodes would otherwise transmit at the same time.
 
-## Sketches
+## Sketchesx
 
 | Sketch | Target Board | XBee UART Pins |
 | :--- | :--- | :--- |
