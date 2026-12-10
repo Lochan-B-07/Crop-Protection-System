@@ -10,18 +10,20 @@ Based on *Design and Implementation of Junction Boxes for Preventing Animal Atta
 
 ```text
 Crop-Protection-System/
+├── app/                                 # Offline FarmGuard web dashboard & mock server
+│   ├── API.md                           # REST API v1 contract (polled @ 500 ms)
+│   ├── index.html                       # Self-contained offline dashboard (50 KB, embedded in Master)
+│   └── mock_server.py                   # Python 3 standard-library simulator
 ├── docs/
 │   └── Design_and_Implementation_of_Junction_Boxes_for_Preventing_Animal_Attacks_in_Farms.md
 ├── firmware/
-│   ├── two_way_test/                    # Master-initiated framed two-way test (1 Master + 1 Slave)
-│   │   ├── master_esp8266_framed/
-│   │   ├── slave_nano_framed/
-│   │   ├── slave_micro_framed/
-│   │   └── README.md
-│   ├── master_esp8266_zigbee_test_b/    # ESP8266 + XBee S2C unframed Test B
-│   └── SLAVE/
-│       ├── slave_nano_zigbee_test_b/    # Arduino Nano + XBee S2C unframed Test B
-│       └── slave_micro_zigbee_test_b/   # Arduino Micro + XBee S2C unframed Test B
+│   ├── farmguard_master/                # App-integrated Master (NODE 4 ESP8266, 192.168.4.1)
+│   ├── farmguard_slave_nano/            # App-integrated Nano Slave (NODE 1 or NODE 2)
+│   ├── farmguard_slave_micro/           # App-integrated Micro Slave (NODE 3, 1-way TX on D3)
+│   └── tests/                           # Earlier XBee bench-test sketches
+│       ├── master_esp8266_zigbee_test_b/
+│       ├── SLAVE/
+│       └── two_way_test/
 ├── rc_animal/                           # Mechanised wheeled animal intruder subsystem
 │   ├── firmware/
 │   │   ├── rc_animal_bt/                # ESP8266 + HC-05 Bluetooth SPP (expo primary)
@@ -39,10 +41,10 @@ Four `1.3 m` sensor posts form a `6.0 m × 3.8 m` optical laser-LDR tripwire per
 
 | Node | Role | Controller | XBee Link | Responsibilities |
 | :--- | :--- | :--- | :--- | :--- |
-| **Node 1** | Master / Coordinator | ESP8266 (NodeMCU / D1 Mini) | SoftwareSerial (`D2`/`D1`) | Local LDR (`A0`) + Laser 1 → Node 2; receives `NODE2/3/4:TRIP\|OK`; drives isolated 12V siren (3 s min latch); hosts Wi-Fi AP `FarmGuard_Expo` (`192.168.4.1`). |
-| **Node 2** | Slave 1 / Router | Arduino Nano | SoftwareSerial (`D2`/`D3`) | Local LDR (`A0`) + Laser 2 → Node 3; transmits `NODE2:TRIP` / `NODE2:OK` + 5 s heartbeat. |
-| **Node 3** | Slave 2 / Router | Arduino Nano | SoftwareSerial (`D2`/`D3`) | Local LDR (`A0`) + Laser 3 → Node 4; transmits `NODE3:TRIP` / `NODE3:OK` + 5 s heartbeat. |
-| **Node 4** | Slave 3 / Router | Arduino Micro | Hardware `Serial1` (`Pins 0/1`) | Local LDR (`A0`) + Laser 4 → Node 1; transmits `NODE4:TRIP` / `NODE4:OK` + 5 s heartbeat. |
+| **Node 1** | Slave 1 / End Device | Arduino Nano | SoftwareSerial (`D2`/`D3`) | Senses Beam `B4` (`A0`) + Laser → Node 2; transmits `<NODE1:T\|O,ADC:...,SEQ:...>` (3× on transition + `2.1 s` heartbeat). |
+| **Node 2** | Slave 2 / End Device | Arduino Nano | SoftwareSerial (`D2`/`D3`) | Senses Beam `B1` (`A0`) + Laser → Node 3; transmits `<NODE2:T\|O,ADC:...,SEQ:...>` (3× on transition + `2.6 s` heartbeat). |
+| **Node 3** | Slave 3 / End Device | Arduino Micro | SoftwareSerial TX (`D3`) | Senses Beam `B2` (`A0`) + Laser → Node 4; 1-way TX `<NODE3:T\|O,ADC:...,SEQ:...>` (`3.1 s` heartbeat). |
+| **Node 4** | Master / Coordinator | ESP8266 (NodeMCU) | SoftwareSerial (`D2`/`D1`) | Senses Beam `B3` (`A0`) + Laser → Node 1; receives `NODE1–3`; drives siren on `D5` (`3–30 s`); hosts `FarmGuard_Expo` (`192.168.4.1`) & `/api/v1/*`. |
 
 ---
 
@@ -56,7 +58,7 @@ Four `1.3 m` sensor posts form a `6.0 m × 3.8 m` optical laser-LDR tripwire per
 
 ## Critical Electrical Constraints
 
-1. **ESP8266 `A0` Limit:** Power Node 1's LDR voltage divider strictly from **3.3V** (never 5V).
+1. **ESP8266 `A0` Limit:** Power Master's (Node 4) LDR voltage divider strictly from **3.3V** (never 5V).
 2. **XBee Adapter Power & Logic:** Power regulated XBee adapters (with onboard 3.3V LDO) from **5V / VIN** to avoid dropout. For passive breakouts, use an external 3.3V regulator and a `1 kΩ / 2 kΩ` voltage divider on 5V Arduino TX lines.
 3. **Laser Power:** Power `650 nm` lasers from the **5V / VIN** rail — never from 3.3V or GPIO pins.
 4. **Siren Isolation:** Never drive the 12V siren/buzzer directly from ESP8266 `D5`/`D7` (`12 mA` GPIO max). Isolate via a logic-level N-MOSFET (`IRLZ44N`) or 3.3V optocoupler relay with a `1N4007` flyback diode and a physical mute switch.
