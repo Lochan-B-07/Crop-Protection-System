@@ -99,12 +99,12 @@ void moveCar(char command) {
   switch (command) {
     case 'F': leftSpeed = speed;        rightSpeed = speed;        break;
     case 'B': leftSpeed = -speed;       rightSpeed = -speed;       break;
-    case 'L': leftSpeed = -speed;       rightSpeed = speed;        break;
-    case 'R': leftSpeed = speed;        rightSpeed = -speed;       break;
-    case 'G': leftSpeed = speed * 0.55; rightSpeed = speed;        break;
-    case 'I': leftSpeed = speed;        rightSpeed = speed * 0.55; break;
-    case 'H': leftSpeed = -speed * 0.55; rightSpeed = -speed;      break;
-    case 'J': leftSpeed = -speed;       rightSpeed = -speed * 0.55; break;
+    case 'L': leftSpeed = speed;        rightSpeed = -speed;       break;
+    case 'R': leftSpeed = -speed;       rightSpeed = speed;        break;
+    case 'G': leftSpeed = speed;        rightSpeed = speed * 0.55; break;
+    case 'I': leftSpeed = speed * 0.55; rightSpeed = speed;        break;
+    case 'H': leftSpeed = -speed;       rightSpeed = -speed * 0.55; break;
+    case 'J': leftSpeed = -speed * 0.55; rightSpeed = -speed;      break;
     case 'S':
       stopC();
       lastCommandTime = millis();
