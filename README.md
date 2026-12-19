@@ -1,6 +1,6 @@
-# Crop Protection System (ICROM)
+# Crop Protection System
 
-An automated perimeter intrusion detection and deterrence prototype built to detect and deter stray and wild animals from entering agricultural plots, paired with a remotely controlled animal target for live ICROM demonstrations.
+An automated perimeter intrusion detection and deterrence prototype built to detect and deter stray and wild animals from entering agricultural plots, paired with a remotely controlled animal target for live field demonstrations.
 
 Adapted from *Design and Implementation of Junction Boxes for Preventing Animal Attacks in Farms* (Megalingam et al., IEEE SCEECS 2020 — see [`docs/Design_and_Implementation_of_Junction_Boxes_for_Preventing_Animal_Attacks_in_Farms.md`](docs/Design_and_Implementation_of_Junction_Boxes_for_Preventing_Animal_Attacks_in_Farms.md)), replacing GSM/SMS alerts with an **ESP8266 Master** hosting a local offline Wi-Fi dashboard (`http://192.168.4.1`) and driving an isolated siren/buzzer.
 
